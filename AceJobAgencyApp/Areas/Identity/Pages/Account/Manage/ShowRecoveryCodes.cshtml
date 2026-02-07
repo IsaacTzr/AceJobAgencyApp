@@ -1,0 +1,99 @@
+@page
+@model ShowRecoveryCodesModel
+@{
+    ViewData["Title"] = "Recovery Codes";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h2><i class="bi bi-key"></i> @ViewData["Title"]</h2>
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.StatusMessage))
+                {
+                    <div class="alert alert-success">@Model.StatusMessage</div>
+                }
+
+                <div class="alert alert-danger">
+                    <h5><i class="bi bi-exclamation-triangle"></i> Important - Save These Codes!</h5>
+                    <p>
+                        <strong>Put these codes in a safe place.</strong>
+                    </p>
+                    <p>
+                        If you lose your device and don't have the recovery codes, you will lose access to your account.
+                    </p>
+                    <p class="mb-0">
+                        Each recovery code can only be used once.
+                    </p>
+                </div>
+
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title">Your Recovery Codes</h5>
+                        <div class="row" id="recovery-codes">
+                            @if (Model.RecoveryCodes != null)
+                            {
+                                foreach (var code in Model.RecoveryCodes)
+                                {
+                                    <div class="col-md-6">
+                                        <code class="fs-5">@code</code>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button class="btn btn-primary" onclick="copyRecoveryCodes()">
+                        <i class="bi bi-clipboard"></i> Copy Codes
+                    </button>
+                    <button class="btn btn-secondary" onclick="downloadRecoveryCodes()">
+                        <i class="bi bi-download"></i> Download Codes
+                    </button>
+                </div>
+
+                <hr />
+                <a asp-page="./TwoFactorAuthentication" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to 2FA Settings
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var recoveryCodes = [];
+        @if (Model.RecoveryCodes != null)
+        {
+            foreach (var code in Model.RecoveryCodes)
+            {
+                <text>recoveryCodes.push('@code');</text>
+            }
+        }
+
+        function copyRecoveryCodes() {
+            navigator.clipboard.writeText(recoveryCodes.join('\n'));
+            alert('Recovery codes copied to clipboard!');
+        }
+
+        function downloadRecoveryCodes() {
+            var content = "Ace Job Agency - Recovery Codes\n";
+            content += "================================\n";
+            content += "Generated: " + new Date().toISOString() + "\n\n";
+            content += recoveryCodes.join('\n');
+            content += "\n\nKeep these codes safe and secure!";
+            
+            var blob = new Blob([content], { type: 'text/plain' });
+            var url = window.URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'recovery-codes.txt';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+}

@@ -1,0 +1,95 @@
+@page
+@model EnableAuthenticatorModel
+@{
+    ViewData["Title"] = "Configure Authenticator App";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h2><i class="bi bi-shield-lock"></i> @ViewData["Title"]</h2>
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.StatusMessage))
+                {
+                    <div class="alert alert-success">@Model.StatusMessage</div>
+                }
+
+                <div class="alert alert-info">
+                    <h5><i class="bi bi-info-circle"></i> Setup Instructions</h5>
+                    <p>To use an authenticator app, follow these steps:</p>
+                    <ol>
+                        <li>
+                            <p>
+                                Download a two-factor authenticator app like:
+                            </p>
+                            <ul>
+                                <li><strong>Microsoft Authenticator</strong> for 
+                                    <a href="https://go.microsoft.com/fwlink/?Linkid=825072" target="_blank">Android</a> or 
+                                    <a href="https://go.microsoft.com/fwlink/?Linkid=825073" target="_blank">iOS</a>
+                                </li>
+                                <li><strong>Google Authenticator</strong> for 
+                                    <a href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" target="_blank">Android</a> or 
+                                    <a href="https://itunes.apple.com/us/app/google-authenticator/id388497605" target="_blank">iOS</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li>
+                            <p>Scan the QR Code or enter this key <kbd>@Model.SharedKey</kbd> into your authenticator app.</p>
+                            <div class="text-center my-4">
+                                <div id="qrCode" class="border p-3 d-inline-block bg-white"></div>
+                            </div>
+                        </li>
+                        <li>
+                            <p>
+                                Once you have scanned the QR code or entered the key, your authenticator app will provide a
+                                unique code. Enter the code in the box below.
+                            </p>
+                        </li>
+                    </ol>
+                </div>
+
+                <form method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Input.Code" class="form-label"></label>
+                        <input asp-for="Input.Code" class="form-control text-center" 
+                               autocomplete="off" placeholder="000000" 
+                               style="font-size: 1.5rem; letter-spacing: 0.3rem; max-width: 200px;"
+                               maxlength="6" />
+                        <span asp-validation-for="Input.Code" class="text-danger"></span>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle"></i> Verify & Enable 2FA
+                    </button>
+                </form>
+                
+                <div class="mt-4">
+                    <a asp-page="./TwoFactorAuthentication" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            new QRCode(document.getElementById("qrCode"), {
+                text: "@Html.Raw(Model.AuthenticatorUri)",
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        });
+    </script>
+}

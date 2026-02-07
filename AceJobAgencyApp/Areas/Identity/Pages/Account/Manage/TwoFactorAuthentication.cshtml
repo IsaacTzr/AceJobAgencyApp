@@ -1,0 +1,108 @@
+@page
+@model TwoFactorAuthenticationModel
+@{
+    ViewData["Title"] = "Two-Factor Authentication (2FA)";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h2><i class="bi bi-shield-lock"></i> @ViewData["Title"]</h2>
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(Model.StatusMessage))
+                {
+                    <div class="alert alert-success alert-dismissible fade show">
+                        @Model.StatusMessage
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                @if (Model.Is2faEnabled)
+                {
+                    <div class="alert alert-success">
+                        <h5><i class="bi bi-check-circle"></i> 2FA is Enabled</h5>
+                        <p class="mb-0">Your account is protected with two-factor authentication.</p>
+                    </div>
+                    
+                    if (Model.RecoveryCodesLeft == 0)
+                    {
+                        <div class="alert alert-danger">
+                            <strong>You have no recovery codes left.</strong>
+                            <p>You must <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a> before you can log in with a recovery code.</p>
+                        </div>
+                    }
+                    else if (Model.RecoveryCodesLeft == 1)
+                    {
+                        <div class="alert alert-warning">
+                            <strong>You have 1 recovery code left.</strong>
+                            <p>You can <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a>.</p>
+                        </div>
+                    }
+                    else if (Model.RecoveryCodesLeft <= 3)
+                    {
+                        <div class="alert alert-warning">
+                            <strong>You have @Model.RecoveryCodesLeft recovery codes left.</strong>
+                            <p>You should <a asp-page="./GenerateRecoveryCodes">generate a new set of recovery codes</a>.</p>
+                        </div>
+                    }
+
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-shield-x"></i> Disable 2FA</h5>
+                                    <p class="card-text">Disable two-factor authentication on your account.</p>
+                                    <a asp-page="./Disable2fa" class="btn btn-danger">Disable 2FA</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title"><i class="bi bi-key"></i> Recovery Codes</h5>
+                                    <p class="card-text">Generate new recovery codes for account access.</p>
+                                    <a asp-page="./GenerateRecoveryCodes" class="btn btn-warning">Reset Recovery Codes</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    if (Model.IsMachineRemembered)
+                    {
+                        <form method="post" class="mt-4">
+                            <button type="submit" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Forget this browser
+                            </button>
+                        </form>
+                    }
+
+                    <div class="mt-4">
+                        <a asp-page="./ResetAuthenticator" class="btn btn-outline-danger">
+                            <i class="bi bi-arrow-repeat"></i> Reset Authenticator Key
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <h5><i class="bi bi-exclamation-triangle"></i> 2FA is Not Enabled</h5>
+                        <p class="mb-0">Add an extra layer of security to your account by enabling two-factor authentication.</p>
+                    </div>
+
+                    <div class="mt-4">
+                        <a asp-page="./EnableAuthenticator" class="btn btn-primary btn-lg">
+                            <i class="bi bi-shield-plus"></i> Enable 2FA
+                        </a>
+                    </div>
+                }
+
+                <hr class="mt-4" />
+                <a asp-page="/Index" asp-area="" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

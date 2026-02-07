@@ -1,0 +1,39 @@
+@page
+@model Disable2faModel
+@{
+    ViewData["Title"] = "Disable Two-Factor Authentication";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h2><i class="bi bi-shield-x"></i> @ViewData["Title"]</h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h5><i class="bi bi-exclamation-triangle"></i> Warning</h5>
+                    <p>
+                        <strong>Disabling 2FA does not change the keys used in authenticator apps.</strong>
+                    </p>
+                    <p>
+                        If you disable 2FA and later re-enable it, you will need to reset your authenticator keys
+                        and reconfigure your authenticator apps.
+                    </p>
+                    <p class="mb-0">
+                        Disabling 2FA will make your account less secure. Are you sure you want to continue?
+                    </p>
+                </div>
+
+                <form method="post">
+                    <button class="btn btn-danger" type="submit">
+                        <i class="bi bi-shield-x"></i> Disable 2FA
+                    </button>
+                    <a asp-page="./TwoFactorAuthentication" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

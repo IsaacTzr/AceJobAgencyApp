@@ -1,0 +1,38 @@
+@page
+@model ResetAuthenticatorModel
+@{
+    ViewData["Title"] = "Reset Authenticator Key";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-header bg-danger text-white">
+                <h2><i class="bi bi-arrow-repeat"></i> @ViewData["Title"]</h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h5><i class="bi bi-exclamation-triangle"></i> Warning</h5>
+                    <p>
+                        <strong>If you reset your authenticator key your authenticator app will not work until you reconfigure it.</strong>
+                    </p>
+                    <p>
+                        This process disables 2FA until you verify your authenticator app.
+                    </p>
+                    <p class="mb-0">
+                        If you do not complete your authenticator app configuration you may lose access to your account.
+                    </p>
+                </div>
+
+                <form method="post">
+                    <button class="btn btn-danger" type="submit">
+                        <i class="bi bi-arrow-repeat"></i> Reset Authenticator Key
+                    </button>
+                    <a asp-page="./TwoFactorAuthentication" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

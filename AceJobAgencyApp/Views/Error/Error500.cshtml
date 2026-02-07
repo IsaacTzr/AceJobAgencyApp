@@ -1,0 +1,44 @@
+@{
+    ViewData["Title"] = "Server Error";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger shadow">
+                <div class="card-header bg-danger text-white">
+                    <h2 class="mb-0">
+                        <i class="bi bi-exclamation-octagon"></i> 500 - Server Error
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-tools text-danger" style="font-size: 100px;"></i>
+                    </div>
+                    <h4 class="text-center">Something went wrong on our end</h4>
+                    <p class="text-center text-muted">
+                        We're sorry, but something unexpected happened while processing your request.
+                        Our team has been notified and is working to fix the issue.
+                    </p>
+                    <div class="alert alert-info mt-4">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>What you can do:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Try refreshing the page</li>
+                            <li>Go back and try again</li>
+                            <li>Contact support if the problem persists</li>
+                        </ul>
+                    </div>
+                    <div class="text-center mt-4">
+                        <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+                            <i class="bi bi-house-door"></i> Go to Homepage
+                        </a>
+                        <a href="javascript:location.reload()" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-clockwise"></i> Refresh Page
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

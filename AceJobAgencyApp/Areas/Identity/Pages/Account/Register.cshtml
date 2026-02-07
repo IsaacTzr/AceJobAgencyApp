@@ -1,0 +1,337 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h2>Register - Ace Job Agency</h2>
+                <p class="mb-0">Create your membership account</p>
+            </div>
+            <div class="card-body">
+                <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" enctype="multipart/form-data">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                    
+                    <div class="row">
+                        <!-- Personal Information Section -->
+                        <div class="col-md-12">
+                            <h4 class="border-bottom pb-2 mb-3">Personal Information</h4>
+                        </div>
+
+                        <!-- First Name -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.FirstName" class="form-label"></label>
+                            <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
+                            <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                        </div>
+
+                        <!-- Last Name -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.LastName" class="form-label"></label>
+                            <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
+                            <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                        </div>
+
+                        <!-- Gender -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.Gender" class="form-label"></label>
+                            <select asp-for="Input.Gender" class="form-select">
+                                <option value="">-- Select Gender --</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Prefer not to say</option>
+                            </select>
+                            <span asp-validation-for="Input.Gender" class="text-danger"></span>
+                        </div>
+
+                        <!-- Date of Birth -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.DateOfBirth" class="form-label"></label>
+                            <input asp-for="Input.DateOfBirth" class="form-control" type="date" />
+                            <span asp-validation-for="Input.DateOfBirth" class="text-danger"></span>
+                            <small class="text-muted">You must be at least 18 years old</small>
+                        </div>
+
+                        <!-- NRIC -->
+                        <div class="col-md-12 mb-3">
+                            <label asp-for="Input.NRIC" class="form-label"></label>
+                            <input asp-for="Input.NRIC" class="form-control" placeholder="e.g., S1234567A" 
+                                   maxlength="9" style="text-transform: uppercase;" />
+                            <span asp-validation-for="Input.NRIC" class="text-danger"></span>
+                            <small class="text-muted">Format: S/T/F/G followed by 7 digits and a letter</small>
+                        </div>
+                    </div>
+
+                    <!-- Account Information Section -->
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <h4 class="border-bottom pb-2 mb-3">Account Information</h4>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="col-md-12 mb-3">
+                            <label asp-for="Input.Email" class="form-label"></label>
+                            <input asp-for="Input.Email" class="form-control" autocomplete="email" 
+                                   placeholder="your.email@example.com" />
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+
+                        <!-- Password -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.Password" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" 
+                                       type="password" id="Input_Password" />
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('Input_Password')">
+                                    <i class="bi bi-eye" id="password-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                            
+                            <!-- Password Strength Indicator -->
+                            <partial name="_PasswordStrengthIndicator" />
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                            <div class="input-group">
+                                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" 
+                                       type="password" id="Input_ConfirmPassword" />
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('Input_ConfirmPassword')">
+                                    <i class="bi bi-eye" id="confirm-password-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                            <div id="confirm-password-feedback" class="mt-1"></div>
+                        </div>
+                    </div>
+
+                    <!-- Documents Section -->
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <h4 class="border-bottom pb-2 mb-3">Documents</h4>
+                        </div>
+
+                        <!-- Resume Upload -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.Resume" class="form-label"></label>
+                            <input asp-for="Input.Resume" class="form-control" type="file" accept=".pdf,.docx" 
+                                   onchange="validateFile(this, 'resume')" />
+                            <span asp-validation-for="Input.Resume" class="text-danger"></span>
+                            <small class="text-muted">Accepted: PDF, DOCX (Max 5MB)</small>
+                            <div id="resume-preview" class="mt-2"></div>
+                        </div>
+
+                        <!-- Photo Upload -->
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Input.Photo" class="form-label"></label>
+                            <input asp-for="Input.Photo" class="form-control" type="file" accept=".jpg,.jpeg,.png" 
+                                   onchange="validateFile(this, 'photo')" />
+                            <span asp-validation-for="Input.Photo" class="text-danger"></span>
+                            <small class="text-muted">Accepted: JPG, PNG (Max 2MB)</small>
+                            <div id="photo-preview" class="mt-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- About Section -->
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <h4 class="border-bottom pb-2 mb-3">About You</h4>
+                        </div>
+
+                        <!-- Who Am I -->
+                        <div class="col-md-12 mb-3">
+                            <label asp-for="Input.WhoAmI" class="form-label"></label>
+                            <textarea asp-for="Input.WhoAmI" class="form-control" rows="5" 
+                                      placeholder="Tell us about yourself, your experience, skills, and career goals..." 
+                                      maxlength="1000"></textarea>
+                            <span asp-validation-for="Input.WhoAmI" class="text-danger"></span>
+                            <small class="text-muted">
+                                <span id="char-count">0</span> / 1000 characters
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <!-- reCAPTCHA v3 Status -->
+                            <div id="recaptcha-status" class="alert alert-info mb-3 text-center">
+                                <i class="bi bi-shield-check"></i> 
+                                <small>This site is protected by <strong>reCAPTCHA v3</strong> and the Google 
+                                <a href="https://policies.google.com/privacy" target="_blank">Privacy Policy</a> and 
+                                <a href="https://policies.google.com/terms" target="_blank">Terms of Service</a> apply.</small>
+                            </div>
+                            <button id="registerSubmit" type="submit" class="btn btn-primary btn-lg w-100">
+                                <i class="bi bi-person-plus"></i> Register
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Login Link -->
+                    <div class="row mt-3">
+                        <div class="col-md-12 text-center">
+                            <p>Already have an account? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a></p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/password-strength.js"></script>
+    
+    <!-- Google reCAPTCHA v3 -->
+    <script src="https://www.google.com/recaptcha/api.js?render=@Model.RecaptchaSiteKey"></script>
+    
+    <script>
+        // Initialize password strength checker
+        document.addEventListener('DOMContentLoaded', function() {
+            PasswordStrengthChecker.init(
+                'Input_Password',
+                'Input_ConfirmPassword',
+                'password-strength-indicator'
+            );
+
+            // Character counter for Who Am I field
+            const whoAmIField = document.querySelector('[name="Input.WhoAmI"]');
+            const charCount = document.getElementById('char-count');
+            
+            if (whoAmIField && charCount) {
+                whoAmIField.addEventListener('input', function() {
+                    charCount.textContent = this.value.length;
+                });
+            }
+
+            // NRIC auto-uppercase
+            const nricField = document.querySelector('[name="Input.NRIC"]');
+            if (nricField) {
+                nricField.addEventListener('input', function() {
+                    this.value = this.value.toUpperCase();
+                });
+            }
+            
+            // reCAPTCHA v3 integration
+            const form = document.getElementById('registerForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    grecaptcha.ready(function() {
+                        grecaptcha.execute('@Model.RecaptchaSiteKey', {action: 'register'}).then(function(token) {
+                            // Add token to form
+                            const input = document.createElement('input');
+                            input.type = 'hidden';
+                            input.name = 'recaptchaToken';
+                            input.value = token;
+                            form.appendChild(input);
+                            
+                            // Submit form
+                            form.submit();
+                        });
+                    });
+                });
+            }
+        });
+
+        // Toggle password visibility
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = input.nextElementSibling.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('bi-eye');
+                icon.classList.add('bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('bi-eye-slash');
+                icon.classList.add('bi-eye');
+            }
+        }
+
+        // File validation
+        function validateFile(input, type) {
+            const file = input.files[0];
+            const preview = document.getElementById(`${type}-preview`);
+            
+            if (!file) {
+                preview.innerHTML = '';
+                return;
+            }
+
+            const maxSize = type === 'resume' ? 5242880 : 2097152; // 5MB or 2MB
+            const allowedExtensions = type === 'resume' ? ['.pdf', '.docx'] : ['.jpg', '.jpeg', '.png'];
+            
+            const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+            
+            // Check file extension
+            if (!allowedExtensions.includes(fileExtension)) {
+                preview.innerHTML = `<div class="alert alert-danger">Invalid file type. Allowed: ${allowedExtensions.join(', ')}</div>`;
+                input.value = '';
+                return;
+            }
+
+            // Check file size
+            if (file.size > maxSize) {
+                const maxSizeMB = maxSize / 1024 / 1024;
+                preview.innerHTML = `<div class="alert alert-danger">File too large. Maximum size: ${maxSizeMB}MB</div>`;
+                input.value = '';
+                return;
+            }
+
+            // Show preview for images
+            if (type === 'photo') {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = `
+                        <img src="${e.target.result}" class="img-thumbnail" style="max-height: 150px;" alt="Photo preview">
+                        <p class="text-success mt-1"><i class="bi bi-check-circle"></i> ${file.name} (${(file.size / 1024).toFixed(2)} KB)</p>
+                    `;
+                };
+                reader.readAsDataURL(file);
+            } else {
+                preview.innerHTML = `<p class="text-success"><i class="bi bi-check-circle"></i> ${file.name} (${(file.size / 1024).toFixed(2)} KB)</p>`;
+            }
+        }
+    </script>
+
+    <style>
+        .card {
+            border-radius: 10px;
+        }
+        
+        .card-header {
+            border-radius: 10px 10px 0 0 !important;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .border-bottom {
+            border-bottom: 2px solid #dee2e6 !important;
+        }
+
+        #photo-preview img {
+            border: 2px solid #28a745;
+            border-radius: 5px;
+        }
+
+        .input-group .btn {
+            border-left: 0;
+        }
+
+        .input-group input:focus + .btn {
+            border-color: #86b7fe;
+        }
+    </style>
+}
